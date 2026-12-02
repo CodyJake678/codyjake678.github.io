@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JakeMakesGames</title>
+<meta name="description" content="JakeMakesGames is a Texas software studio making buy-once desktop tools and games, and researching how to train sub-1-bit language models on consumer GPUs.">
+<!-- Opt out of AI training and text-and-data mining. Voluntary signals: compliant crawlers honor them. -->
+<meta name="robots" content="index, follow, noai, noimageai">
+<meta name="tdm-reservation" content="1">
+<meta name="tdm-policy" content="/.well-known/tdmrep.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a researcher's own notebook, exact and unhurried, numbers before adjectives
+   IDEA: a lab notebook kept on a home workbench, every run dated and measured
+   PICTURE: the memory gap itself, 107 GB against one training step that fits in a 12 GB card
+   COLOUR and TYPE: white paper, near-black ink, one ultramarine for the measured result; Spectral titles, Inter text, JetBrains Mono for figures
+   LAYOUT: one reading column with the figure breaking wide, a dated log, the studio, the notice */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--raise:light-dark(#f4f5f8,#151726);
+--ink:light-dark(#14110f,#eceef6);--ink2:light-dark(#4b4f5c,#a9adbe);--muted:light-dark(#686d7c,#8b90a4);
+--line:light-dark(rgba(20,17,15,.09),rgba(236,238,246,.10));
+--acc:light-dark(#1d2bd8,#8d96ff);--accfill:light-dark(#1d2bd8,#6f7bff);--grey:light-dark(#c9ccd6,#3a3e55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,16px)}
+.col{max-width:680px}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--line)}
+.mark{font-weight:600;font-size:17px;color:var(--ink);text-decoration:none;display:flex;gap:10px;align-items:center}
+.mark svg{flex:none}
+nav ul{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:0;padding:0}
+nav ul a{color:var(--ink2);text-decoration:none;font-size:15px;padding:8px 0;display:inline-block}
+nav ul a:hover{color:var(--ink)}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.6vw,58px);letter-spacing:-.02em;max-width:15ch}
+h2{font-size:clamp(28px,3.4vw,38px);letter-spacing:-.01em}
+.lede{font-size:clamp(17px,1.6vw,19px);color:var(--ink2);max-width:36rem;margin:20px 0 0}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+section{padding:clamp(48px,7vw,96px) 0;border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:48px;padding-top:clamp(48px,8vw,112px)}
+/* the figure: one honest comparison, drawn as HTML rows */
+.fig{background:var(--raise);border-radius:16px;padding:clamp(20px,3vw,32px)}
+.fig h3{margin:0 0 4px;font-size:15px;font-weight:500}
+.fig .sub{margin:0 0 28px;color:var(--muted);font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:end;margin-bottom:24px}
+.row:last-of-type{margin-bottom:0}
+.row .lab{font-size:15px;color:var(--ink2)}
+.row .val{font-size:15px;text-align:right;white-space:nowrap}
+.bar{grid-column:1/-1;height:28px;border-radius:6px;background:linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/10% 100%}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--grey)}
+.row.us .bar i{background:var(--accfill)}
+.row.us .val{color:var(--acc);font-weight:500}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:8px}
+.cap{margin:24px 0 0;font-size:14px;color:var(--muted)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:40px}
+.stat{border-top:1px solid var(--line);padding-top:16px}
+.stat b{display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500;font-size:clamp(28px,3vw,32px);line-height:1;font-variant-numeric:tabular-nums}
+.stat span{display:block;margin-top:8px;font-size:14px;color:var(--ink2)}
+/* research log: the notebook */
+.log{list-style:none;margin:32px 0 0;padding:0}
+.log li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 24px;padding:20px 0;border-top:1px solid var(--line)}
+.log time{color:var(--muted);font-size:13px;padding-top:3px}
+.log p{margin:0}
+.log .k{display:block;font-weight:500}
+.log .d{color:var(--ink2);font-size:15px;margin-top:4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:48px}
+.two p{color:var(--ink2);margin:16px 0 0}
+.notice{background:var(--raise);border-radius:16px;padding:clamp(20px,3vw,32px);margin-top:32px}
+.notice p{margin:0 0 12px;color:var(--ink2)}
+.notice p:last-child{margin:0}
+footer{padding:32px 0 48px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}}
+@media(max-width:600px){.log li{grid-template-columns:minmax(0,1fr)}.log time{padding:0}}
+@media(prefers-reduced-motion:no-preference){.bar i{transform-origin:left;animation:grow .5s cubic-bezier(.22,1,.36,1) both}.row.us .bar i{animation-delay:.12s}}
+@keyframes grow{from{transform:scaleX(0)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Main">
+  <a class="mark" href="#top" id="top">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 15V7h2.5v8M11 15h5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+    JakeMakesGames
+  </a>
+  <ul>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#log">Log</a></li>
+    <li><a href="#studio">Studio</a></li>
+    <li><a href="#ai-notice">AI notice</a></li>
+  </ul>
+</nav>
+
+<section class="hero" id="research" aria-labelledby="h1">
+  <div>
+    <h1 id="h1">Sub-1-bit language models, trained on a consumer GPU</h1>
+    <p class="lede">Today's sub-1-bit models run on a laptop but can only be made on datacenter hardware. We are building a training method that does the whole job on a single 12–16 GB graphics card.</p>
+  </div>
+  <figure class="fig" style="margin:0">
+    <h3>GPU memory for one training step, Qwen3-8B at 0.55 bits per weight</h3>
+    <p class="sub">Peak memory while training. Shorter is cheaper to run.</p>
+    <div class="cardwrap">
+      <div class="row">
+        <span class="lab">Published recipe, one H200 (141 GB)</span><span class="val mono">≈107 GB</span>
+        <div class="bar" role="img" aria-label="About 107 gigabytes"><i style="width:100%"></i></div>
+      </div>
+      <div class="row us">
+        <span class="lab">Our block-local step, RTX 5070 (12 GB)</span><span class="val mono">3.0 GB</span>
+        <div class="bar" role="img" aria-label="3.0 gigabytes"><i style="width:2.8%"></i></div>
+      </div>
+    </div>
+    <div class="scale mono" aria-hidden="true"><span>0</span><span>50 GB</span><span>107 GB</span></div>
+    <p class="cap">Our figure is one transformer block at the published 2,048-token length (2,854 MiB ≈ 3.0 GB). Whether block-local training reaches the same quality is the open question we are testing.</p>
+  </figure>
+</section>
+
+<section aria-labelledby="h-why">
+  <div class="col">
+    <h2 id="h-why">Why it matters</h2>
+    <p class="lede">Sub-1-bit methods such as LittleBit (Samsung Research, NeurIPS 2025) shrink each weight to a fraction of a bit. A 32B-class model lands near 5 GB, inside a phone or laptop memory budget. The cost is training: the published runs need 80–141 GB GPUs, so almost nobody can compress their own model.</p>
+  </div>
+  <div class="pair">
+    <div class="stat"><b>148 tok/s</b><span>Packed 0.55-bit 8B model on our RTX 5070, versus 95 tok/s for a standard 4-bit 9B</span></div>
+    <div class="stat"><b>3.6 GB</b><span>GPU memory in use for that model at a 4,096-token context, versus 8.2 GB for the 4-bit model</span></div>
+    <div class="stat"><b>1.46 GB</b><span>File size of the packed 8B model</span></div>
+  </div>
+</section>
+
+<section id="log" aria-labelledby="h-log">
+  <div class="col">
+    <h2 id="h-log">Research log</h2>
+    <p class="lede">Every run is measured and written down, including the ones that did not work.</p>
+  </div>
+  <ol class="log" reversed>
+    <li><time class="mono" datetime="2026-12-02">2026-12-02</time><p><span class="k">300-step distillation on one block, teacher cached to disk</span><span class="d">Numerically stable at about 1.3 s per step. 2.05% of the block's signs flipped. Loss has not started to fall yet, so the schedule and corpus are next.</span></p></li>
+    <li><time class="mono" datetime="2026-12-02">2026-12-02</time><p><span class="k">One-block training step fits the published sequence length</span><span class="d">2,048 tokens, 3.14 s per step, 2,854 MiB peak GPU memory, with every other block running forward only.</span></p></li>
+    <li><time class="mono" datetime="2026-12-02">2026-12-02</time><p><span class="k">Packed runtime built for Blackwell GPUs</span><span class="d">148 tokens/s decode, 3,425 MiB in use, up from 14 tokens/s with the unpacked loader.</span></p></li>
+    <li><time class="mono" datetime="2026-12-02">2026-12-02</time><p><span class="k">Baseline measured</span><span class="d">The public half-epoch 0.55-bit Qwen3-8B loads and runs, but its answers are not usable yet. That gap is what training has to close.</span></p></li>
+  </ol>
+</section>
+
+<section id="studio" aria-labelledby="h-studio">
+  <div class="two">
+    <div>
+      <h2 id="h-studio">The studio</h2>
+      <p>JakeMakesGames is an independent software studio in Texas. We make desktop tools and games that you buy once and keep, with no subscription.</p>
+    </div>
+    <div>
+      <h2 style="font-size:clamp(22px,2.4vw,28px)">Where the research goes</h2>
+      <p>Compression that runs on the customer's own machine, so a developer can shrink their own model and keep their data at home. Research results are shared openly as they are confirmed.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ai-notice" aria-labelledby="h-ai">
+  <div class="col">
+    <h2 id="h-ai">No AI scraping or training</h2>
+    <div class="notice">
+      <p>The content of this site, including its text, measurements and images, may not be collected, scraped or used to train, fine-tune or evaluate artificial intelligence or machine learning models, or for text and data mining, without written permission from JakeMakesGames LLC.</p>
+      <p>This reservation of rights is published in <a href="robots.txt">robots.txt</a>, <a href="ai.txt">ai.txt</a> and <a href=".well-known/tdmrep.json">tdmrep.json</a>. Ordinary search indexing is welcome.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 JakeMakesGames LLC</span>
+  <span>No AI training. All rights reserved.</span>
+</footer>
+</div>
+</body>
+</html>
