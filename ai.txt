@@ -1,0 +1,7 @@
+# ai.txt - JakeMakesGames LLC
+# No content on this site may be used to train, fine-tune or evaluate
+# AI or machine learning models, or for text and data mining,
+# without written permission from JakeMakesGames LLC.
+User-Agent: *
+Disallow: /
+Disallow: *
